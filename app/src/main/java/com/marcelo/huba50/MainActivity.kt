@@ -21,6 +21,7 @@ import android.webkit.WebViewClient
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
+    private lateinit var busca: BuscaTv
     private val handler = Handler(Looper.getMainLooper())
     @Volatile private var abriuOutroApp = false
 
@@ -38,6 +39,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
+        busca = BuscaTv(this)
         web = WebView(this)
         setContentView(web)
         web.settings.javaScriptEnabled = true
@@ -57,10 +59,12 @@ class MainActivity : Activity() {
         super.onStart()
         abriuOutroApp = false
         handler.removeCallbacks(voltarPorInatividade)
+        busca.procurar()
     }
 
     override fun onStop() {
         super.onStop()
+        busca.parar()
         handler.removeCallbacks(voltarDepoisGemini)
         handler.removeCallbacks(voltarPorInatividade)
         handler.postDelayed(voltarPorInatividade, 600_000)
@@ -138,6 +142,28 @@ class MainActivity : Activity() {
         // Item 1: lista de timers ativos
         @JavascriptInterface
         fun timers(): String = TimerService.atual
+
+        // Controle da TV pela rede (igual ao do Google Home)
+        @JavascriptInterface
+        fun tvEstado(): String = busca.estado()
+
+        @JavascriptInterface
+        fun tvConectar() { busca.tv.conectar() }
+
+        @JavascriptInterface
+        fun tvProcurar() { runOnUiThread { busca.procurar() } }
+
+        @JavascriptInterface
+        fun tvEscolher(nome: String) { runOnUiThread { busca.escolher(nome) } }
+
+        @JavascriptInterface
+        fun tvParear() { busca.tv.iniciarPareamento() }
+
+        @JavascriptInterface
+        fun tvCodigo(codigo: String) { busca.tv.enviarCodigo(codigo) }
+
+        @JavascriptInterface
+        fun tvTecla(codigo: Int) { busca.tv.tecla(codigo) }
     }
 
     companion object {
