@@ -24,5 +24,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk HubA50.apk
-          gh release create v1.2 HubA50.apk --target "$GITHUB_SHA" --title "Hub A50 1.2" --notes "Controle do Intelbras pela rede"
+          cp app/build/outputs/apk/debug/app-debug.apk PortaRetrato.apk
+          gh release create v1.3 PortaRetrato.apk --target "$GITHUB_SHA" --title "Porta-retrato 1.3" --notes "Controle do Intelbras pela rede"

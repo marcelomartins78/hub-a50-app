@@ -12,7 +12,8 @@
     </queries>
 
     <application
-        android:label="Hub A50"
+        android:label="Porta-retrato"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
 
         <activity

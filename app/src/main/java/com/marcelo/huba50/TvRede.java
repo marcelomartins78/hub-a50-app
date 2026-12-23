@@ -179,7 +179,7 @@ public class TvRede {
             s.startHandshake();
             InputStream in = s.getInputStream();
             byte[] hexa = junta(num(1, 3), num(2, 6));
-            enviar(s, polo(10, junta(txt(1, "atvremote"), txt(2, "Hub A50"))));
+            enviar(s, polo(10, junta(txt(1, "atvremote"), txt(2, "Porta-retrato"))));
             exige(in, 11);
             enviar(s, polo(20, junta(msg(1, hexa), num(3, 1))));
             exige(in, 20);
