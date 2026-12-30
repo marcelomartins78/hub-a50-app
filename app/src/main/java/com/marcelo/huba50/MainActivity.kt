@@ -6,6 +6,9 @@ import android.content.Intent
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.net.Uri
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -24,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var busca: BuscaTv
     private val handler = Handler(Looper.getMainLooper())
     @Volatile private var abriuOutroApp = false
+    private var escolhaFotos: ValueCallback<Array<Uri>>? = null
 
     // Item 2: depois do Gemini, volta para a frente em 15 s
     private val voltarDepoisGemini = Runnable { trazerParaFrente() }
@@ -51,8 +55,37 @@ class MainActivity : Activity() {
                 if (r.isForMainFrame) v.postDelayed({ v.reload() }, 30000)
             }
         }
+        // Botão de importar fotos: abre a galeria para escolher várias
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                escolhaFotos?.onReceiveValue(null)
+                escolhaFotos = cb
+                abriuOutroApp = true
+                val i = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    type = "image/*"
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                }
+                return try { startActivityForResult(Intent.createChooser(i, "Escolher fotos"), PEDIDO_FOTOS); true }
+                catch (e: Exception) { escolhaFotos = null; false }
+            }
+        }
         web.loadUrl(ENDERECO)
         esconderBarras()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PEDIDO_FOTOS) return
+        var uris: Array<Uri>? = null
+        if (resultCode == RESULT_OK && data != null) {
+            val clip = data.clipData
+            uris = if (clip != null) Array(clip.itemCount) { clip.getItemAt(it).uri }
+                   else data.data?.let { arrayOf(it) }
+        }
+        escolhaFotos?.onReceiveValue(uris)
+        escolhaFotos = null
     }
 
     override fun onStart() {
@@ -168,5 +201,6 @@ class MainActivity : Activity() {
 
     companion object {
         const val ENDERECO = "https://marcelomartins78.github.io/hub-a50/"
+        const val PEDIDO_FOTOS = 77
     }
 }
